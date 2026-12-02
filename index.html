@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="健身记录">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<title>健身记录</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root {
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --text: #111114;
+  --sub: #6e6e76;
+  --faint: #a1a1a8;
+  --line: #e4e4ea;
+  --field: #f2f2f7;
+  --accent: #2563eb;
+  --accent-press: #1d4fc4;
+  --accent-soft: rgba(37, 99, 235, .10);
+  --danger: #dc2626;
+  --bar: rgba(242, 242, 247, .88);
+  --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --card: #1c1c1e;
+    --text: #f2f2f7;
+    --sub: #9a9aa2;
+    --faint: #6a6a72;
+    --line: #2c2c30;
+    --field: #2c2c2e;
+    --accent: #4b8bff;
+    --accent-press: #3a74e0;
+    --accent-soft: rgba(75, 139, 255, .16);
+    --danger: #ff5a52;
+    --bar: rgba(0, 0, 0, .85);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  font: 17px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  touch-action: manipulation;
+  min-height: 100vh;
+  overscroll-behavior-y: none;
+}
+button, input { font: inherit; color: inherit; touch-action: manipulation; }
+button { -webkit-appearance: none; appearance: none; background: none; border: 0; padding: 0; cursor: pointer; }
+input { -webkit-appearance: none; appearance: none; border-radius: 0; }
+[hidden] { display: none !important; }
+
+/* 顶部栏 */
+.bar {
+  position: sticky; top: 0; z-index: 10;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: calc(var(--safe-top) + 4px) var(--gutter) 4px;
+  min-height: calc(var(--safe-top) + 52px);
+  background: var(--bar);
+  -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: .5px solid var(--line);
+}
+.bar-title { font-weight: 600; font-size: 17px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav { min-height: 44px; min-width: 44px; color: var(--accent); font-size: 17px; justify-self: start; display: inline-flex; align-items: center; }
+.nav.right { justify-self: end; }
+.nav.danger { color: var(--danger); }
+.nav:active { opacity: .5; }
+
+main { padding: 8px var(--gutter) calc(var(--safe-bottom) + 32px); max-width: 640px; margin: 0 auto; }
+.home-head { padding: calc(var(--safe-top) + 20px) var(--gutter) 4px; max-width: 640px; margin: 0 auto; }
+.large { font-size: 32px; font-weight: 700; letter-spacing: .01em; margin: 0; }
+.home-sub { color: var(--sub); font-size: 15px; margin-top: 2px; }
+
+/* 按钮 */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 52px; border-radius: 14px; font-weight: 600; font-size: 17px;
+}
+.btn:active { transform: scale(.985); }
+.btn.primary { background: var(--accent); color: #fff; min-height: 58px; font-size: 18px; margin: 14px 0 8px; }
+.btn.primary:active { background: var(--accent-press); }
+.btn.soft { background: var(--accent-soft); color: var(--accent); }
+.btn.plain { background: var(--card); color: var(--accent); }
+
+.sec-title { font-size: 13px; color: var(--sub); text-transform: uppercase; letter-spacing: .04em; margin: 26px 4px 8px; }
+
+/* 列表 */
+.list { background: var(--card); border-radius: 14px; overflow: hidden; }
+.row {
+  display: flex; align-items: center; width: 100%; text-align: left; gap: 12px;
+  min-height: 64px; padding: 12px 16px; position: relative;
+}
+.row + .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--line); }
+.row:active { background: var(--field); }
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-weight: 600; font-variant-numeric: tabular-nums; }
+.row-title .wd { color: var(--sub); font-weight: 400; margin-left: 6px; font-size: 15px; }
+.row-sub { color: var(--sub); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.chev { color: var(--faint); font-size: 20px; }
+.empty { text-align: center; color: var(--sub); padding: 36px 16px; font-size: 15px; background: var(--card); border-radius: 14px; }
+
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 26px; }
+.tools .btn { min-height: 50px; font-weight: 500; font-size: 16px; }
+.tools .full { grid-column: 1 / -1; }
+.foot-note { color: var(--faint); font-size: 12px; text-align: center; margin-top: 14px; line-height: 1.5; }
+
+/* 训练页 */
+.w-head { padding: 10px 4px 6px; }
+.w-head h1 { margin: 0; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.w-head .sub { color: var(--sub); font-size: 15px; }
+
+.card { background: var(--card); border-radius: 16px; padding: 14px 14px 12px; margin-top: 12px; }
+.ex-head { display: flex; align-items: flex-start; gap: 8px; }
+.ex-head h2 { flex: 1; margin: 0; font-size: 19px; font-weight: 650; line-height: 1.3; padding-top: 9px; word-break: break-word; }
+.ex-del { color: var(--danger); font-size: 15px; min-height: 44px; min-width: 44px; padding: 0 4px; }
+.ex-del:active { opacity: .5; }
+.last { color: var(--sub); font-size: 13px; line-height: 1.45; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.last.none { color: var(--faint); }
+
+.sets { margin-top: 10px; }
+.set-head, .set { display: grid; grid-template-columns: 30px 1fr 1fr 44px; gap: 8px; align-items: center; }
+.set-head { color: var(--sub); font-size: 12px; padding: 0 0 4px; }
+.set-head span:nth-child(2), .set-head span:nth-child(3) { padding-left: 4px; }
+.set { margin-bottom: 8px; }
+.idx { color: var(--sub); font-size: 15px; text-align: center; font-variant-numeric: tabular-nums; }
+.set input {
+  width: 100%; min-width: 0; height: 50px; border: 1.5px solid transparent; border-radius: 12px;
+  background: var(--field); font-size: 20px; font-weight: 600; text-align: center; outline: none;
+  font-variant-numeric: tabular-nums;
+}
+.set input:focus { border-color: var(--accent); background: var(--card); }
+.del-set { height: 44px; width: 44px; color: var(--faint); font-size: 22px; line-height: 1; border-radius: 10px; }
+.del-set:active { color: var(--danger); background: var(--field); }
+.add-set { margin-top: 2px; min-height: 48px; font-size: 16px; }
+.add-ex { margin-top: 16px; min-height: 56px; }
+
+/* 添加动作面板 */
+.sheet {
+  position: fixed; inset: 0; z-index: 50; background: var(--bg);
+  display: flex; flex-direction: column;
+}
+.sheet-top {
+  display: flex; gap: 10px; align-items: center;
+  padding: calc(var(--safe-top) + 10px) var(--gutter) 10px;
+  border-bottom: .5px solid var(--line); background: var(--bar);
+}
+.search {
+  flex: 1; min-width: 0; height: 46px; border-radius: 12px; border: 0; outline: none;
+  background: var(--field); padding: 0 14px; font-size: 17px;
+}
+.sugg { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px var(--gutter) calc(var(--safe-bottom) + 24px); }
+.sg {
+  display: block; width: 100%; text-align: left; background: var(--card);
+  padding: 13px 16px; min-height: 56px; position: relative;
+}
+.sg:first-child { border-radius: 14px 14px 0 0; }
+.sg:last-child { border-radius: 0 0 14px 14px; }
+.sg:only-child { border-radius: 14px; }
+.sg + .sg::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--line); }
+.sg:active { background: var(--field); }
+.sg .nm { font-size: 17px; word-break: break-word; }
+.sg .nm mark { background: none; color: var(--accent); font-weight: 600; }
+.sg .lr { display: block; color: var(--sub); font-size: 13px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.sg .tag { color: var(--faint); font-size: 13px; margin-left: 6px; }
+.sg.new { color: var(--accent); font-weight: 600; }
+.sugg-label { font-size: 13px; color: var(--sub); margin: 4px 4px 8px; }
+.sugg-gap { height: 14px; }
+
+/* 动作管理 */
+.m-row { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 16px; min-height: 60px; position: relative; }
+.m-row + .m-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--line); }
+.m-name { flex: 1; min-width: 0; word-break: break-word; }
+.m-name small { display: block; color: var(--sub); font-size: 13px; }
+.m-btn { min-height: 44px; padding: 0 10px; color: var(--accent); font-size: 15px; border-radius: 10px; }
+.m-btn.danger { color: var(--danger); }
+.m-btn:active { background: var(--field); }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 28px); transform: translateX(-50%);
+  background: rgba(30, 30, 34, .92); color: #fff; padding: 11px 18px; border-radius: 22px;
+  font-size: 15px; z-index: 100; max-width: calc(100% - 48px); text-align: center;
+  opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-top">
+    <input id="exInput" class="search" type="text" placeholder="输入动作名称" enterkeyhint="done"
+           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <button id="sheetCancel" class="nav right" type="button">取消</button>
+  </div>
+  <div id="sugg" class="sugg"></div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<input id="importFile" type="file" hidden>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 数据 ---------- */
+  var KEY = 'workout-log-v1';
+  var db = load();
+
+  function emptyDb() { return { version: 1, exercises: [], workouts: [] }; }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY));
+      if (d && Array.isArray(d.exercises) && Array.isArray(d.workouts)) return d;
+    } catch (e) {}
+    return emptyDb();
+  }
+  var warned = false;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); }
+    catch (e) {
+      if (!warned) { warned = true; alert('保存失败:手机存储不可用。请尽快导出数据备份。'); }
+    }
+  }
+  // 申请持久化存储,降低被系统清理的概率
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persisted().then(function (p) { if (!p) navigator.storage.persist(); }).catch(function () {});
+    }
+  } catch (e) {}
+
+  /* ---------- 工具 ---------- */
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  // 读手机本地时间(本地时区,不用 UTC)
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function weekday(s) {
+    var p = s.split('-');
+    return '周' + '日一二三四五六'.charAt(new Date(+p[0], +p[1] - 1, +p[2]).getDay());
+  }
+  function shortDate(s) { return s.slice(0, 4) === today().slice(0, 4) ? s.slice(5) : s; }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function setsText(sets) {
+    return sets.filter(function (s) { return s.w !== '' || s.r !== ''; })
+      .map(function (s) { return (s.w === '' ? '–' : s.w) + '×' + (s.r === '' ? '–' : s.r); })
+      .join(', ');
+  }
+  function cmpW(a, b) {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return (a.createdAt || 0) - (b.createdAt || 0);
+  }
+  function sortedWorkouts() { return db.workouts.slice().sort(function (a, b) { return cmpW(b, a); }); }
+  function findWorkout(id) { for (var i = 0; i < db.workouts.length; i++) if (db.workouts[i].id === id) return db.workouts[i]; return null; }
+  function findEx(name) { for (var i = 0; i < db.exercises.length; i++) if (db.exercises[i].name === name) return db.exercises[i]; return null; }
+
+  // “上次”:不含当前这次、比当前这次更早的、最近一次有该动作(且填了数据)的训练
+  function lastRecord(name, cur) {
+    var best = null;
+    db.workouts.forEach(function (w) {
+      if (cur && (w.id === cur.id || cmpW(w, cur) > 0)) return;
+      var it = null;
+      for (var i = 0; i < w.items.length; i++) if (w.items[i].name === name) { it = w.items[i]; break; }
+      if (!it) return;
+      var txt = setsText(it.sets);
+      if (!txt) return;
+      if (!best || cmpW(w, best.w) > 0) best = { w: w, txt: txt };
+    });
+    return best;
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+
+  /* ---------- 路由 ---------- */
+  var app = document.getElementById('app');
+  var cur = null;          // 当前打开的训练
+  var lastRoute = '';
+
+  function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+  function cleanupEmpty() {
+    var before = db.workouts.length;
+    db.workouts = db.workouts.filter(function (w) { return w.items.length > 0 || (cur && w.id === cur.id); });
+    if (db.workouts.length !== before) save();
+  }
+
+  function render() {
+    var h = location.hash || '#/';
+    var routeChanged = h !== lastRoute;
+    lastRoute = h;
+    var m;
+    if ((m = h.match(/^#\/w\/(.+)$/))) {
+      cur = findWorkout(decodeURIComponent(m[1]));
+      if (!cur) { cur = null; cleanupEmpty(); location.replace('#/'); return; }
+      cleanupEmpty();
+      renderWorkout();
+    } else if (h === '#/manage') {
+      cur = null; cleanupEmpty(); renderManage();
+    } else {
+      cur = null; cleanupEmpty(); renderHome();
+    }
+    if (routeChanged) window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', render);
+
+  /* ---------- 首页 ---------- */
+  function renderHome() {
+    var t = today();
+    var tw = null;
+    db.workouts.forEach(function (w) { if (w.date === t) tw = w; });
+    var list = sortedWorkouts();
+    var rows = list.map(function (w) {
+      var names = w.items.map(function (i) { return i.name; }).join('、');
+      var setCount = w.items.reduce(function (n, i) { return n + i.sets.length; }, 0);
+      return '<button class="row" data-act="open" data-id="' + esc(w.id) + '">' +
+        '<div class="row-main"><div class="row-title">' + esc(w.date) + '<span class="wd">' + weekday(w.date) + '</span></div>' +
+        '<div class="row-sub">' + w.items.length + ' 个动作 · ' + setCount + ' 组' + (names ? ' · ' + esc(names) : '') + '</div></div>' +
+        '<span class="chev">›</span></button>';
+    }).join('');
+
+    app.innerHTML =
+      '<header class="home-head"><h1 class="large">健身记录</h1><div class="home-sub">' + esc(t) + ' ' + weekday(t) + '</div></header>' +
+      '<main>' +
+      '<button class="btn primary" data-act="start">' + (tw ? '继续今天的训练' : '开始今天的训练') + '</button>' +
+      '<div class="sec-title">训练记录</div>' +
+      (rows ? '<div class="list">' + rows + '</div>' : '<div class="empty">还没有训练记录</div>') +
+      '<div class="tools">' +
+        '<button class="btn plain" data-act="export">导出数据</button>' +
+        '<button class="btn plain" data-act="import">导入数据</button>' +
+        '<button class="btn plain full" data-act="manage">动作管理</button>' +
+      '</div>' +
+      '<div class="foot-note">数据只保存在本机。建议定期导出备份。</div>' +
+      '</main>';
+  }
+
+  function startToday() {
+    var t = today();
+    var w = null;
+    db.workouts.forEach(function (x) { if (x.date === t && (!w || x.createdAt > w.createdAt)) w = x; });
+    if (!w) {
+      w = { id: uid(), date: t, createdAt: Date.now(), items: [] };
+      db.workouts.push(w); save();
+    }
+    go('#/w/' + encodeURIComponent(w.id));
+  }
+
+  /* ---------- 训练页 ---------- */
+  function renderWorkout() {
+    var w = cur;
+    var cards = w.items.map(function (it, i) {
+      var last = lastRecord(it.name, w);
+      var rows = it.sets.map(function (s, j) {
+        return '<div class="set">' +
+          '<span class="idx">' + (j + 1) + '</span>' +
+          '<input type="text" inputmode="decimal" autocomplete="off" aria-label="第' + (j + 1) + '组重量" data-f="w" data-i="' + i + '" data-j="' + j + '" value="' + esc(s.w) + '">' +
+          '<input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="第' + (j + 1) + '组次数" data-f="r" data-i="' + i + '" data-j="' + j + '" value="' + esc(s.r) + '">' +
+          '<button class="del-set" data-act="delSet" data-i="' + i + '" data-j="' + j + '" aria-label="删除这一组">×</button>' +
+          '</div>';
+      }).join('');
+      return '<section class="card" id="ex-' + i + '">' +
+        '<div class="ex-head"><h2>' + esc(it.name) + '</h2>' +
+        '<button class="ex-del" data-act="delEx" data-i="' + i + '">删除</button></div>' +
+        (last ? '<div class="last">上次 ' + esc(shortDate(last.w.date)) + ' · ' + esc(last.txt) + '</div>' : '') +
+        '<div class="sets">' +
+          (it.sets.length ? '<div class="set-head"><span></span><span>重量(kg)</span><span>次数</span><span></span></div>' : '') +
+          rows +
+        '</div>' +
+        '<button class="btn soft add-set" data-act="addSet" data-i="' + i + '">＋ 添加一组</button>' +
+        '</section>';
+    }).join('');
+
+    app.innerHTML =
+      '<header class="bar">' +
+        '<button class="nav" data-act="home">‹ 返回</button>' +
+        '<div class="bar-title">' + esc(w.date) + '</div>' +
+        '<button class="nav right danger" data-act="delWorkout">删除</button>' +
+      '</header>' +
+      '<main>' +
+        '<div class="w-head"><h1>' + esc(w.date) + '</h1><div class="sub">' + weekday(w.date) + (w.items.length ? ' · ' + w.items.length + ' 个动作' : '') + '</div></div>' +
+        cards +
+        '<button class="btn primary add-ex" data-act="addEx">＋ 添加动作</button>' +
+      '</main>';
+  }
+
+  // 输入即保存
+  app.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el.dataset || !el.dataset.f || !cur) return;
+    var v = el.value;
+    if (el.dataset.f === 'w') {
+      v = v.replace(/[,，。]/g, '.').replace(/[^\d.]/g, '');
+      var k = v.indexOf('.');
+      if (k !== -1) v = v.slice(0, k + 1) + v.slice(k + 1).replace(/\./g, '');
+    } else {
+      v = v.replace(/\D/g, '');
+    }
+    if (v !== el.value) el.value = v;
+    var s = cur.items[+el.dataset.i] && cur.items[+el.dataset.i].sets[+el.dataset.j];
+    if (s) { s[el.dataset.f] = v; save(); }
+  });
+  // 次数输入完按回车,跳到下一个输入框
+  app.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !e.target.dataset || !e.target.dataset.f) return;
+    e.preventDefault();
+    var all = Array.prototype.slice.call(app.querySelectorAll('.set input'));
+    var n = all[all.indexOf(e.target) + 1];
+    if (n) n.focus(); else e.target.blur();
+  });
+
+  /* ---------- 动作管理 ---------- */
+  function usageCount(name) {
+    return db.workouts.reduce(function (n, w) {
+      return n + (w.items.some(function (i) { return i.name === name; }) ? 1 : 0);
+    }, 0);
+  }
+  function renderManage() {
+    var list = db.exercises.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'zh-Hans-CN'); });
+    var rows = list.map(function (ex) {
+      var c = usageCount(ex.name);
+      return '<div class="m-row"><div class="m-name">' + esc(ex.name) + '<small>' + (c ? c + ' 次训练' : '暂无记录') + '</small></div>' +
+        '<button class="m-btn" data-act="renameEx" data-name="' + esc(ex.name) + '">重命名</button>' +
+        '<button class="m-btn danger" data-act="removeEx" data-name="' + esc(ex.name) + '">删除</button></div>';
+    }).join('');
+    app.innerHTML =
+      '<header class="bar"><button class="nav" data-act="home">‹ 返回</button><div class="bar-title">动作管理</div><span></span></header>' +
+      '<main>' +
+      (rows ? '<div class="sec-title">共 ' + list.length + ' 个动作</div><div class="list">' + rows + '</div>'
+            : '<div class="empty" style="margin-top:16px">动作库是空的<br>在训练中添加动作后会出现在这里</div>') +
+      '<div class="foot-note">重命名会同步修改所有历史记录;删除只从动作库移除,历史记录保留。</div>' +
+      '</main>';
+  }
+  function renameEx(old) {
+    var ex = findEx(old); if (!ex) return;
+    var nv = prompt('重命名「' + old + '」', old);
+    if (nv == null) return;
+    nv = nv.trim();
+    if (!nv || nv === old) return;
+    if (findEx(nv)) { alert('已经有名为「' + nv + '」的动作了。'); return; }
+    ex.name = nv;
+    db.workouts.forEach(function (w) { w.items.forEach(function (it) { if (it.name === old) it.name = nv; }); });
+    save(); render(); toast('已重命名');
+  }
+  function removeEx(name) {
+    if (!confirm('从动作库删除「' + name + '」?\n历史训练记录会保留。')) return;
+    db.exercises = db.exercises.filter(function (e) { return e.name !== name; });
+    save(); render(); toast('已删除');
+  }
+
+  /* ---------- 添加动作面板 ---------- */
+  var sheet = document.getElementById('sheet');
+  var exInput = document.getElementById('exInput');
+  var sugg = document.getElementById('sugg');
+  var suggNames = [];
+
+  function openSheet() {
+    exInput.value = '';
+    renderSugg();
+    sheet.hidden = false;
+    document.body.style.overflow = 'hidden';
+    exInput.focus();
+  }
+  function closeSheet() {
+    exInput.blur();
+    sheet.hidden = true;
+    document.body.style.overflow = '';
+  }
+  function highlight(name, q) {
+    if (!q) return esc(name);
+    var k = name.indexOf(q);
+    if (k < 0) return esc(name);
+    return esc(name.slice(0, k)) + '<mark>' + esc(q) + '</mark>' + esc(name.slice(k + q.length));
+  }
+  function renderSugg() {
+    var q = exInput.value.trim();
+    var list = db.exercises
+      .filter(function (e) { return !q || e.name.indexOf(q) !== -1; })
+      .sort(function (a, b) { return (b.lastUsed || 0) - (a.lastUsed || 0); });
+    suggNames = list.map(function (e) { return e.name; });
+    var inWorkout = {};
+    if (cur) cur.items.forEach(function (i) { inWorkout[i.name] = true; });
+
+    var html = '';
+    if (q && !findEx(q)) {
+      html += '<div class="sugg-group"><button class="sg new" data-new="1">＋ 添加新动作「' + esc(q) + '」</button></div><div class="sugg-gap"></div>';
+    }
+    if (list.length) {
+      html += '<div class="sugg-label">' + (q ? '匹配的动作' : '全部动作 · 最近使用在前') + '</div><div class="sugg-group">';
+      html += list.map(function (e, k) {
+        var last = lastRecord(e.name, cur);
+        return '<button class="sg" data-k="' + k + '"><span class="nm">' + highlight(e.name, q) + '</span>' +
+          (inWorkout[e.name] ? '<span class="tag">已添加</span>' : '') +
+          (last ? '<span class="lr">' + esc(shortDate(last.w.date)) + ' · ' + esc(last.txt) + '</span>' : '') +
+          '</button>';
+      }).join('');
+      html += '</div>';
+    } else if (!q) {
+      html += '<div class="empty">动作库还是空的<br>输入动作名称,点“添加新动作”即可创建</div>';
+    }
+    sugg.innerHTML = html;
+  }
+  function chooseExercise(name) {
+    name = name.trim();
+    if (!name || !cur) return;
+    var ex = findEx(name);
+    if (!ex) { ex = { name: name, lastUsed: 0 }; db.exercises.push(ex); }
+    ex.lastUsed = Date.now();
+    var idx = -1;
+    cur.items.forEach(function (it, i) { if (it.name === name) idx = i; });
+    var existed = idx !== -1;
+    if (!existed) {
+      cur.items.push({ name: name, sets: [{ w: '', r: '' }] });
+      idx = cur.items.length - 1;
+    }
+    save();
+    closeSheet();
+    renderWorkout();
+    var el = document.getElementById('ex-' + idx);
+    if (el) el.scrollIntoView({ block: 'center', behavior: existed ? 'smooth' : 'auto' });
+    if (existed) toast('这个动作已在本次训练中');
+  }
+
+  exInput.addEventListener('input', renderSugg);
+  exInput.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    if (exInput.value.trim()) chooseExercise(exInput.value);
+  });
+  document.getElementById('sheetCancel').addEventListener('click', closeSheet);
+  sugg.addEventListener('click', function (e) {
+    var b = e.target.closest('.sg');
+    if (!b) return;
+    if (b.dataset.new) chooseExercise(exInput.value);
+    else chooseExercise(suggNames[+b.dataset.k]);
+  });
+
+  /* ---------- 导出 / 导入 ---------- */
+  function exportData() {
+    var name = 'workout-backup-' + today() + '.json';
+    var text = JSON.stringify({ app: 'workout-log', version: 1, exportedAt: new Date().toISOString(), exercises: db.exercises, workouts: db.workouts }, null, 2);
+    var file = null;
+    try { file = new File([text], name, { type: 'application/json' }); } catch (e) {}
+    if (file && navigator.canShare && navigator.share) {
+      var ok = false;
+      try { ok = navigator.canShare({ files: [file] }); } catch (e) {}
+      if (ok) {
+        navigator.share({ files: [file], title: name }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;   // 用户取消
+          download(text, name);
+        });
+        return;
+      }
+    }
+    download(text, name);
+  }
+  function download(text, name) {
+    var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  var fileInput = document.getElementById('importFile');
+  fileInput.addEventListener('change', function () {
+    var f = fileInput.files && fileInput.files[0];
+    fileInput.value = '';
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var data;
+      try { data = sanitize(JSON.parse(r.result)); }
+      catch (e) { alert('无法导入:这不是有效的备份文件。'); return; }
+      if (!confirm('导入会覆盖当前所有数据!\n\n备份内容:' + data.workouts.length + ' 次训练,' + data.exercises.length + ' 个动作。\n\n确定导入吗?')) return;
+      db = data; save(); go('#/'); toast('导入成功');
+    };
+    r.onerror = function () { alert('读取文件失败。'); };
+    r.readAsText(f);
+  });
+  function sanitize(d) {
+    if (!d || !Array.isArray(d.exercises) || !Array.isArray(d.workouts)) throw new Error('bad');
+    var str = function (v) { return v == null ? '' : String(v); };
+    var out = emptyDb();
+    var seen = {};
+    d.exercises.forEach(function (e) {
+      var n = e && str(e.name).trim();
+      if (n && !seen[n]) { seen[n] = 1; out.exercises.push({ name: n, lastUsed: +e.lastUsed || 0 }); }
+    });
+    d.workouts.forEach(function (w) {
+      if (!w || !/^\d{4}-\d{2}-\d{2}$/.test(w.date) || !Array.isArray(w.items)) return;
+      out.workouts.push({
+        id: str(w.id) || uid(), date: w.date, createdAt: +w.createdAt || 0,
+        items: w.items.filter(function (i) { return i && str(i.name).trim(); }).map(function (i) {
+          return { name: str(i.name).trim(), sets: (Array.isArray(i.sets) ? i.sets : []).map(function (s) {
+            return { w: str(s && s.w), r: str(s && s.r) };
+          }) };
+        })
+      });
+    });
+    return out;
+  }
+
+  /* ---------- 点击事件 ---------- */
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.dataset.act, i = +b.dataset.i, j = +b.dataset.j;
+    switch (act) {
+      case 'start': startToday(); break;
+      case 'open': go('#/w/' + encodeURIComponent(b.dataset.id)); break;
+      case 'home': go('#/'); break;
+      case 'manage': go('#/manage'); break;
+      case 'export': exportData(); break;
+      case 'import': fileInput.click(); break;
+      case 'addEx': openSheet(); break;
+      case 'addSet': {
+        cur.items[i].sets.push({ w: '', r: '' }); save(); renderWorkout();
+        var ins = document.querySelectorAll('#ex-' + i + ' input[data-f="w"]');
+        if (ins.length) ins[ins.length - 1].focus();
+        break;
+      }
+      case 'delSet':
+        cur.items[i].sets.splice(j, 1); save(); renderWorkout(); break;
+      case 'delEx': {
+        var it = cur.items[i];
+        if (setsText(it.sets) && !confirm('删除本次训练中的「' + it.name + '」及其所有组?')) return;
+        cur.items.splice(i, 1); save(); renderWorkout(); break;
+      }
+      case 'delWorkout':
+        if (!confirm('确定删除 ' + cur.date + ' 的整次训练吗?\n删除后无法恢复。')) return;
+        var id = cur.id;
+        db.workouts = db.workouts.filter(function (w) { return w.id !== id; });
+        cur = null; save(); go('#/'); toast('已删除'); break;
+      case 'renameEx': renameEx(b.dataset.name); break;
+      case 'removeEx': removeEx(b.dataset.name); break;
+    }
+  });
+
+  // 防止双指缩放手势(双击缩放已由 CSS touch-action: manipulation 禁止)
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+
+  // 从后台切回来时,如果日期变了(过了零点),刷新首页按钮
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !cur && sheet.hidden) render();
+  });
+
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
