@@ -1,5 +1,5 @@
 // 离线缓存。修改了文件后,把版本号 +1 可以强制更新缓存。
-const CACHE = 'workout-log-v1';
+const CACHE = 'workout-log-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
