@@ -751,6 +751,15 @@ html.tab-hidden .tabbar { transform: translate(-50%, 160%); opacity: 0; pointer-
 #app::after { content: ""; position: absolute; z-index: 30; left: 0; right: 0; top: 0; height: calc(var(--st) + 12px); pointer-events: none;
   background: linear-gradient(rgba(60, 30, 40, .16), rgba(60, 30, 40, 0)); }
 @media (prefers-color-scheme: dark) { #app::after { display: none; } }
+/* iOS 透明状态栏时,系统给的视口比屏幕矮一截(底部留白)。
+   --H 由脚本设成整块屏幕的高度,所有铺满全屏的层都用它。 */
+html, body { height: var(--H, 100%); }
+#app { bottom: auto; height: var(--H, 100%); }
+#mdim, #dim { bottom: auto; height: var(--H, 100%); }
+.modal { bottom: auto; height: calc(var(--H, 100%) - var(--st) - 16px); }
+.asheet { top: 0; bottom: auto; height: var(--H, 100%); display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }
+.asheet > * { width: 100%; pointer-events: auto; }
+.alert { top: calc((var(--H, 100%) - var(--kb)) / 2); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
@@ -1792,6 +1801,17 @@ html.tab-hidden .tabbar { transform: translate(-50%, 160%); opacity: 0; pointer-
   document.addEventListener('touchend', () => endTouch(false));
   document.addEventListener('touchcancel', () => endTouch(true));
   document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+  /* ================= 全屏高度(主屏幕 App) ================= */
+  function setFullHeight() {
+    if (!navigator.standalone) return;
+    const portrait = window.matchMedia('(orientation: portrait)').matches;
+    const full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    document.documentElement.style.setProperty('--H', Math.max(full, window.innerHeight) + 'px');
+  }
+  setFullHeight();
+  window.addEventListener('resize', setFullHeight);
+  window.addEventListener('orientationchange', () => setTimeout(setFullHeight, 300));
 
   /* ================= 键盘 ================= */
   const vv = window.visualViewport;
