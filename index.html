@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="健身记录">
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -747,6 +747,10 @@ html.tab-hidden .tabbar { transform: translate(-50%, 160%); opacity: 0; pointer-
   font-family: var(--rounded); font-size: 20px; font-weight: 600; letter-spacing: 0; color: var(--label); caret-color: var(--accent); }
 .g-unit { color: var(--label2); margin-left: -12px; }
 
+/* 状态栏透明后,浅色模式下顶部加一层很淡的暗色,让白色的时间/电量看得清 */
+#app::after { content: ""; position: absolute; z-index: 30; left: 0; right: 0; top: 0; height: calc(var(--st) + 12px); pointer-events: none;
+  background: linear-gradient(rgba(60, 30, 40, .16), rgba(60, 30, 40, 0)); }
+@media (prefers-color-scheme: dark) { #app::after { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
